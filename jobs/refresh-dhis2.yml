@@ -1,0 +1,86 @@
+# Loads DHIS2 aggregate data into the MySQL warehouse (dhis2_* tables).
+# Opt-in: it is not part of refresh-full.yml, so servers without DHIS2 settings are
+# unaffected. To enable it, set the dhis2Api block in application.yml and add this job
+# (then refresh-sqlserver-dhis2.yml) to petl.startup.jobs after refresh-full.yml.
+#
+# Metadata is reloaded in full on every run. Data values are pulled incrementally per
+# data set using DHIS2's lastUpdated filter (see dhis2_etl_watermark).
+type: "job-pipeline"
+description: "Refresh DHIS2 data in the MySQL warehouse"
+configuration:
+  jobs:
+
+    # --- 1. Create the dhis2_* tables if they do not exist yet ---
+    - type: "sql-execution"
+      description: "Create DHIS2 warehouse tables"
+      configuration:
+        datasource: "mysqlReporting.yml"
+        delimiter: ";"
+        scripts:
+          - "pentaho/dhis2/schema/table/dhis2_etl_watermark.sql"
+          - "pentaho/dhis2/schema/table/dhis2_metadata_staging.sql"
+          - "pentaho/dhis2/schema/table/dhis2_org_unit.sql"
+          - "pentaho/dhis2/schema/table/dhis2_data_set.sql"
+          - "pentaho/dhis2/schema/table/dhis2_data_element.sql"
+          - "pentaho/dhis2/schema/table/dhis2_category_option_combo.sql"
+          - "pentaho/dhis2/schema/table/dhis2_data_value_staging.sql"
+          - "pentaho/dhis2/schema/table/dhis2_data_value.sql"
+
+    # --- 2. Metadata (full reload). Each request asks for exactly five fields so that
+    #        import-dhis2-metadata.ktr can load all of them into dhis2_metadata_staging.
+    #        code must stay last: DHIS2's metadata CSV leaves out empty fields and shifts
+    #        the rest left, so only the last field may be empty. ---
+    - type: "iterating-job"
+      description: "Load DHIS2 metadata"
+      configuration:
+        maxConcurrentJobs: 1
+        jobTemplate:
+          path: "load-dhis2-request.yml"
+        iterations:
+          - request: "org_units"
+            path: "/api/organisationUnits.csv?paging=false&fields=id,name,level,path,code&filter=path:like:{rootOrgUnit}"
+            importTransform: "import-dhis2-metadata.ktr"
+            mergeScript: "merge-dhis2-org-unit.sql"
+          - request: "data_sets"
+            path: "/api/dataSets.csv?paging=false&fields=id,name,lastUpdated,created,code"
+            importTransform: "import-dhis2-metadata.ktr"
+            mergeScript: "merge-dhis2-data-set.sql"
+          - request: "data_elements"
+            path: "/api/dataElements.csv?paging=false&fields=id,name,valueType,domainType,code"
+            importTransform: "import-dhis2-metadata.ktr"
+            mergeScript: "merge-dhis2-data-element.sql"
+          - request: "category_option_combos"
+            path: "/api/categoryOptionCombos.csv?paging=false&fields=id,name,lastUpdated,created,code"
+            importTransform: "import-dhis2-metadata.ktr"
+            mergeScript: "merge-dhis2-category-option-combo.sql"
+
+    # --- 3. Data values, one iteration per DHIS2 data set. To add a data set, copy an
+    #        entry and change request (must be unique) and the dataSet UID. ---
+    - type: "iterating-job"
+      description: "Load DHIS2 data values"
+      configuration:
+        maxConcurrentJobs: 1   # one request at a time, to keep load on the DHIS2 server low
+        jobTemplate:
+          path: "load-dhis2-request.yml"
+        iterations:
+          - request: "data_values_chv_consolidated"   # CHV Consolidated Monthly Report
+            path: "/api/dataValueSets.csv?dataSet=qw7wZyVGOeU&orgUnit={rootOrgUnit}&children=true&startDate={startDate}&endDate={endDate}&lastUpdated={lastUpdated}&includeDeleted=true"
+            importTransform: "import-dhis2-data-values.ktr"
+            mergeScript: "merge-dhis2-data-values.sql"
+          - request: "data_values_teen_club"   # Teen Club Monthly Report
+            path: "/api/dataValueSets.csv?dataSet=CnsSryYhxqd&orgUnit={rootOrgUnit}&children=true&startDate={startDate}&endDate={endDate}&lastUpdated={lastUpdated}&includeDeleted=true"
+            importTransform: "import-dhis2-data-values.ktr"
+            mergeScript: "merge-dhis2-data-values.sql"
+          - request: "data_values_sharf"   # SHARF Monthly Report
+            path: "/api/dataValueSets.csv?dataSet=ImefXCg2b6e&orgUnit={rootOrgUnit}&children=true&startDate={startDate}&endDate={endDate}&lastUpdated={lastUpdated}&includeDeleted=true"
+            importTransform: "import-dhis2-data-values.ktr"
+            mergeScript: "merge-dhis2-data-values.sql"
+
+    # --- 4. Reporting table with names, org unit hierarchy and period dates ---
+    - type: "sql-execution"
+      description: "Build dhis2_data_value_flat"
+      configuration:
+        datasource: "mysqlReporting.yml"
+        delimiter: ";"
+        scripts:
+          - "pentaho/dhis2/sql/build-dhis2-data-value-flat.sql"

@@ -1,0 +1,37 @@
+# Per-iteration template used by refresh-dhis2.yml. Loads one DHIS2 Web API request:
+#   1. downloads the response to ${dhis2Api.workDir}/${request}.csv
+#   2. imports that CSV into a staging table with ${importTransform}
+#   3. merges staging into the warehouse table with ${mergeScript}
+#
+# Iteration variables:
+#   ${request}         - unique name; also the CSV file name and the watermark key
+#   ${path}            - API path with optional {rootOrgUnit} {startDate} {endDate} {lastUpdated} tokens
+#   ${importTransform} - transform file in pentaho/dhis2/transforms
+#   ${mergeScript}     - SQL file in pentaho/dhis2/sql
+type: "job-pipeline"
+description: "Load DHIS2 ${request}"
+configuration:
+  jobs:
+    - type: "iterating-job"
+      description: "Download ${request} from DHIS2"
+      configuration:
+        iterations:
+          - jobPath: "pentaho/dhis2/transforms/fetch-dhis2-api.ktr"
+        jobTemplate:
+          path: "execute-dhis2-job.yml"
+    - type: "iterating-job"
+      description: "Import ${request} into staging"
+      configuration:
+        iterations:
+          - jobPath: "pentaho/dhis2/transforms/${importTransform}"
+        jobTemplate:
+          path: "execute-dhis2-job.yml"
+    - type: "sql-execution"
+      description: "Merge ${request} into the warehouse"
+      parameters:
+        request: "${request}"
+      configuration:
+        datasource: "mysqlReporting.yml"
+        delimiter: ";"
+        scripts:
+          - "pentaho/dhis2/sql/${mergeScript}"

@@ -35,3 +35,14 @@ sqlServerReporting:
   databaseName: "openmrs_reporting"
   user: "<mssql_db_username>"
   password: "<mssql_db_password>"
+
+# Only needed for refresh-dhis2.yml (DHIS2 aggregate data). To run it, add "refresh-dhis2.yml"
+# (and "refresh-sqlserver-dhis2.yml") to petl.startup.jobs above.
+dhis2Api:
+  url: "https://<dhis2 host>/dhis"        # base URL, no trailing slash
+  user: "<read-only dhis2 user>"
+  password: "<dhis2 password>"
+  # apiToken: "<d2pat_...>"              # optional personal access token (DHIS2 2.37+); used instead of user/password
+  rootOrgUnit: "<UID of the top org unit to pull, e.g. the district>"
+  startDate: "2024-01-01"                 # earliest period start to pull
+  workDir: "${petl.homeDir}/work/dhis2"   # downloaded CSV files are written here

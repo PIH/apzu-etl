@@ -1,0 +1,43 @@
+# Runs one DHIS2 Pentaho transform, passed in as ${jobPath} (relative to the jobs directory).
+# The DHIS2 counterpart of execute-pentaho-job.yml: it maps the dhis2Api.* settings from
+# application.yml, plus the current request (${request}, ${path}) from refresh-dhis2.yml,
+# onto the dhis2.* kettle variables the transforms in pentaho/dhis2/transforms expect.
+type: "pentaho-job"
+description: "Execute ${jobPath} for DHIS2 request ${request}"
+parameters:
+  dhis2.url: "${dhis2Api.url}"
+  dhis2.user: "${dhis2Api.user}"
+  dhis2.password: "${dhis2Api.password}"
+  dhis2.apiToken: "${dhis2Api.apiToken:}"
+  dhis2.rootOrgUnit: "${dhis2Api.rootOrgUnit}"
+  dhis2.startDate: "${dhis2Api.startDate}"
+  dhis2.workDir: "${dhis2Api.workDir}"
+  dhis2.request: "${request}"
+  dhis2.path: "${path}"
+  warehouse.db.host: "${mysqlReporting.host}"
+  warehouse.db.port: "${mysqlReporting.port}"
+  warehouse.db.name: "${mysqlReporting.databaseName}"
+  warehouse.db.user: "${mysqlReporting.user}"
+  warehouse.db.password: "${mysqlReporting.password}"
+
+configuration:
+  job:
+    filePath: "${jobPath}"
+    logLevel: "BASIC"
+  dhis2:
+    url: "${dhis2.url}"
+    user: "${dhis2.user}"
+    password: "${dhis2.password}"
+    apiToken: "${dhis2.apiToken}"
+    rootOrgUnit: "${dhis2.rootOrgUnit}"
+    startDate: "${dhis2.startDate}"
+    workDir: "${dhis2.workDir}"
+    request: "${dhis2.request}"
+    path: "${dhis2.path}"
+  warehouse:
+    db:
+      host: "${warehouse.db.host}"
+      port: "${warehouse.db.port}"
+      name: "${warehouse.db.name}"
+      user: "${warehouse.db.user}"
+      password: "${warehouse.db.password}"

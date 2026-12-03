@@ -1,0 +1,38 @@
+# Copies the DHIS2 reporting tables from the MySQL warehouse to SQL Server.
+# Run after refresh-dhis2.yml. Same steps as refresh-sqlserver-reporting.yml, kept
+# separate so that servers without DHIS2 do not try to copy tables they don't have.
+type: "iterating-job"
+description: "Load DHIS2 reporting tables to SQL Server"
+configuration:
+  maxConcurrentJobs: 1
+  jobTemplate:
+    type: "job-pipeline"
+    description: "Load ${tableName}"
+    configuration:
+      maxConcurrentJobs: 1
+      jobs:
+        - type: "create-table"
+          description: "Drop and create table: ${tableName} in SQL Server"
+          configuration:
+            source:
+              datasource: "mysqlReporting.yml"
+              tableName: "${tableName}"
+            target:
+              datasource: "sqlServerReporting.yml"
+              tableName: "${tableName}"
+              actionIfExists: "drop"
+        - type: "sqlserver-bulk-import"
+          description: "Load ${tableName} in SQL Server"
+          configuration:
+            extract:
+              datasource: "mysqlReporting.yml"
+              query: "selectAllFromTable.sql"
+            load:
+              datasource: "sqlServerReporting.yml"
+              table: "${tableName}"
+  iterations:
+    - tableName: "dhis2_org_unit"
+    - tableName: "dhis2_data_set"
+    - tableName: "dhis2_data_element"
+    - tableName: "dhis2_category_option_combo"
+    - tableName: "dhis2_data_value_flat"

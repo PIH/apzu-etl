@@ -33,3 +33,14 @@ sqlServerReporting:
   databaseName: ${PETL_SQLSERVER_DATABASE:openmrs_reporting}
   user: ${PETL_SQLSERVER_USER}
   password: ${PETL_SQLSERVER_PASSWORD}
+
+# Only used by refresh-dhis2.yml (opt-in). Add refresh-dhis2.yml and refresh-sqlserver-dhis2.yml
+# to PETL_FULL_REFRESH_JOBS to load DHIS2 aggregate data.
+dhis2Api:
+  url: ${PETL_DHIS2_URL:}                 # e.g. https://dhis2.example.org/dhis (no trailing slash)
+  user: ${PETL_DHIS2_USER:}               # read-only DHIS2 user
+  password: ${PETL_DHIS2_PASSWORD:}
+  apiToken: ${PETL_DHIS2_API_TOKEN:}       # optional personal access token (DHIS2 2.37+), used instead of user/password
+  rootOrgUnit: ${PETL_DHIS2_ROOT_ORG_UNIT:} # UID of the top org unit to pull (e.g. the district)
+  startDate: ${PETL_DHIS2_START_DATE:2024-01-01}
+  workDir: ${PETL_DHIS2_WORK_DIR:${petl.homeDir}/work/dhis2}
