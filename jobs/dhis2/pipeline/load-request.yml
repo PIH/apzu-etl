@@ -1,4 +1,4 @@
-# Per-iteration template used by refresh-dhis2.yml. Loads one DHIS2 Web API request:
+# Per-iteration template used by dhis2/refresh-mysql.yml. Loads one DHIS2 Web API request:
 #   1. downloads the response to ${dhis2Api.workDir}/${request}.csv
 #   2. imports that CSV into a staging table with ${importTransform}
 #   3. merges staging into the warehouse table with ${mergeScript}
@@ -6,8 +6,8 @@
 # Iteration variables:
 #   ${request}         - unique name; also the CSV file name and the watermark key
 #   ${path}            - API path with optional {rootOrgUnit} {startDate} {endDate} {lastUpdated} tokens
-#   ${importTransform} - transform file in pentaho/dhis2/transforms
-#   ${mergeScript}     - SQL file in pentaho/dhis2/sql
+#   ${importTransform} - transform file in dhis2/transforms
+#   ${mergeScript}     - SQL file in dhis2/sql/merge
 type: "job-pipeline"
 description: "Load DHIS2 ${request}"
 configuration:
@@ -16,16 +16,16 @@ configuration:
       description: "Download ${request} from DHIS2"
       configuration:
         iterations:
-          - jobPath: "pentaho/dhis2/transforms/fetch-dhis2-api.ktr"
+          - jobPath: "dhis2/transforms/fetch-api-response.ktr"
         jobTemplate:
-          path: "execute-dhis2-job.yml"
+          path: "dhis2/pipeline/run-transform.yml"
     - type: "iterating-job"
       description: "Import ${request} into staging"
       configuration:
         iterations:
-          - jobPath: "pentaho/dhis2/transforms/${importTransform}"
+          - jobPath: "dhis2/transforms/${importTransform}"
         jobTemplate:
-          path: "execute-dhis2-job.yml"
+          path: "dhis2/pipeline/run-transform.yml"
     - type: "sql-execution"
       description: "Merge ${request} into the warehouse"
       parameters:
@@ -34,4 +34,4 @@ configuration:
         datasource: "mysqlReporting.yml"
         delimiter: ";"
         scripts:
-          - "pentaho/dhis2/sql/${mergeScript}"
+          - "dhis2/sql/merge/${mergeScript}"

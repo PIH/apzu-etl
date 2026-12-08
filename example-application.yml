@@ -36,8 +36,8 @@ sqlServerReporting:
   user: "<mssql_db_username>"
   password: "<mssql_db_password>"
 
-# Only needed for refresh-dhis2.yml (DHIS2 aggregate data). To run it, add "refresh-dhis2.yml"
-# (and "refresh-sqlserver-dhis2.yml") to petl.startup.jobs above.
+# Only needed for dhis2/refresh-mysql.yml (DHIS2 aggregate data). To run it, add "dhis2/refresh-mysql.yml"
+# (and "dhis2/refresh-sqlserver.yml") to petl.startup.jobs above.
 dhis2Api:
   url: "https://<dhis2 host>/dhis"        # base URL, no trailing slash
   user: "<read-only dhis2 user>"

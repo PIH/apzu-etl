@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <transformation>
   <info>
-    <name>import-dhis2-data-values</name>
-    <description>Loads a DHIS2 dataValueSets CSV into dhis2_data_value_staging</description>
+    <name>import-metadata</name>
+    <description>Loads a five-column DHIS2 metadata CSV (id, name, attr1, attr2, code) into dhis2_metadata_staging</description>
     <extended_description/>
     <trans_version/>
     <trans_type>Normal</trans_type>
@@ -58,10 +58,10 @@
     </attributes>
   </connection>
   <order>
-    <hop><from>Read data value CSV</from><to>Write dhis2_data_value_staging</to><enabled>Y</enabled></hop>
+    <hop><from>Read metadata CSV</from><to>Write dhis2_metadata_staging</to><enabled>Y</enabled></hop>
   </order>
   <step>
-    <name>Read data value CSV</name>
+    <name>Read metadata CSV</name>
     <type>CsvInput</type>
     <description/>
     <distribute>Y</distribute>
@@ -85,17 +85,11 @@
     <newline_possible>Y</newline_possible>
     <encoding>UTF-8</encoding>
     <fields>
-        <field><name>data_element</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>period</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>org_unit</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>category_option_combo</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>attribute_option_combo</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>value</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>stored_by</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>last_updated</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>comment</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>followup</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
-        <field><name>deleted</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+        <field><name>uid</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+        <field><name>name</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+        <field><name>attr1</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+        <field><name>attr2</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
+        <field><name>code</name><type>String</type><format/><currency/><decimal/><group/><length>-1</length><precision>-1</precision><trim_type>none</trim_type></field>
     </fields>
     <cluster_schema/>
     <remotesteps>   <input>   </input>   <output>   </output> </remotesteps>
@@ -106,7 +100,7 @@
     </GUI>
   </step>
   <step>
-    <name>Write dhis2_data_value_staging</name>
+    <name>Write dhis2_metadata_staging</name>
     <type>TableOutput</type>
     <description/>
     <distribute>Y</distribute>
@@ -118,7 +112,7 @@
     </partitioning>
     <connection>Warehouse</connection>
     <schema/>
-    <table>dhis2_data_value_staging</table>
+    <table>dhis2_metadata_staging</table>
     <commit>1000</commit>
     <truncate>Y</truncate>
     <ignore_errors>N</ignore_errors>
@@ -134,17 +128,11 @@
     <return_keys>N</return_keys>
     <return_field/>
     <fields>
-        <field><column_name>data_element</column_name><stream_name>data_element</stream_name></field>
-        <field><column_name>period</column_name><stream_name>period</stream_name></field>
-        <field><column_name>org_unit</column_name><stream_name>org_unit</stream_name></field>
-        <field><column_name>category_option_combo</column_name><stream_name>category_option_combo</stream_name></field>
-        <field><column_name>attribute_option_combo</column_name><stream_name>attribute_option_combo</stream_name></field>
-        <field><column_name>value</column_name><stream_name>value</stream_name></field>
-        <field><column_name>stored_by</column_name><stream_name>stored_by</stream_name></field>
-        <field><column_name>last_updated</column_name><stream_name>last_updated</stream_name></field>
-        <field><column_name>comment</column_name><stream_name>comment</stream_name></field>
-        <field><column_name>followup</column_name><stream_name>followup</stream_name></field>
-        <field><column_name>deleted</column_name><stream_name>deleted</stream_name></field>
+        <field><column_name>uid</column_name><stream_name>uid</stream_name></field>
+        <field><column_name>name</column_name><stream_name>name</stream_name></field>
+        <field><column_name>attr1</column_name><stream_name>attr1</stream_name></field>
+        <field><column_name>attr2</column_name><stream_name>attr2</stream_name></field>
+        <field><column_name>code</column_name><stream_name>code</stream_name></field>
     </fields>
     <cluster_schema/>
     <remotesteps>   <input>   </input>   <output>   </output> </remotesteps>

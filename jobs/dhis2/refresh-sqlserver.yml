@@ -1,5 +1,5 @@
 # Copies the DHIS2 reporting tables from the MySQL warehouse to SQL Server.
-# Run after refresh-dhis2.yml. Same steps as refresh-sqlserver-reporting.yml, kept
+# Run after dhis2/refresh-mysql.yml. Same steps as refresh-sqlserver-reporting.yml, kept
 # separate so that servers without DHIS2 do not try to copy tables they don't have.
 type: "iterating-job"
 description: "Load DHIS2 reporting tables to SQL Server"

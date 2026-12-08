@@ -1,7 +1,7 @@
 # Runs one DHIS2 Pentaho transform, passed in as ${jobPath} (relative to the jobs directory).
 # The DHIS2 counterpart of execute-pentaho-job.yml: it maps the dhis2Api.* settings from
-# application.yml, plus the current request (${request}, ${path}) from refresh-dhis2.yml,
-# onto the dhis2.* kettle variables the transforms in pentaho/dhis2/transforms expect.
+# application.yml, plus the current request (${request}, ${path}) from dhis2/refresh-mysql.yml,
+# onto the dhis2.* kettle variables the transforms in dhis2/transforms expect.
 type: "pentaho-job"
 description: "Execute ${jobPath} for DHIS2 request ${request}"
 parameters:

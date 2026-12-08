@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <transformation>
   <info>
-    <name>fetch-dhis2-api</name>
+    <name>fetch-api-response</name>
     <description>Downloads one DHIS2 Web API response to ${dhis2.workDir}/${dhis2.request}.csv</description>
     <extended_description/>
     <trans_version/>

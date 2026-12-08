@@ -87,23 +87,40 @@ based on external dependencies (eg. the availability of new copies of the source
 
 # DHIS2 aggregate data (optional)
 
-`refresh-dhis2.yml` loads aggregate data from a DHIS2 server's Web API into `dhis2_*` tables in the
-MySQL warehouse, and `refresh-sqlserver-dhis2.yml` copies the reporting tables to SQL Server. Neither
+`dhis2/refresh-mysql.yml` loads aggregate data from a DHIS2 server's Web API into `dhis2_*` tables in the
+MySQL warehouse, and `dhis2/refresh-sqlserver.yml` copies the reporting tables to SQL Server. Neither
 is part of `refresh-full.yml`, so servers without DHIS2 are unaffected. To enable them:
 
 1. Fill in the `dhis2Api` block in `application.yml` (see `example-application.yml`), or the
    `PETL_DHIS2_*` variables for Docker (see `application-docker.yml`). Use a read-only DHIS2 user.
-2. Add `refresh-dhis2.yml` and then `refresh-sqlserver-dhis2.yml` to `petl.startup.jobs` (or
+2. Add `dhis2/refresh-mysql.yml` and then `dhis2/refresh-sqlserver.yml` to `petl.startup.jobs` (or
    `PETL_FULL_REFRESH_JOBS`) after `refresh-full.yml`.
-3. List the DHIS2 data sets to pull in step 3 of `refresh-dhis2.yml`, one iteration per data set.
+3. List the DHIS2 data sets to pull in step 3 of `dhis2/refresh-mysql.yml`, one iteration per data set.
 
-How it works: PETL has no HTTP job type, so each request runs `pentaho/dhis2/transforms/fetch-dhis2-api.ktr`,
+How it works: PETL has no HTTP job type, so each request runs `dhis2/transforms/fetch-api-response.ktr`,
 which downloads the response as CSV to `dhis2Api.workDir`. An import transform loads the CSV into a
-staging table and a SQL script in `pentaho/dhis2/sql` merges it into the warehouse. Metadata (org units,
+staging table and a SQL script in `dhis2/sql/merge` merges it into the warehouse. Metadata (org units,
 data sets, data elements, category option combos) is reloaded in full each run. Data values are pulled
 incrementally with DHIS2's `lastUpdated` filter; the date used for each data set is kept in
 `dhis2_etl_watermark` (delete a row to re-pull that data set from `startDate`). `dhis2_data_value_flat`
 is the table to report from: names, org unit hierarchy and period start and end dates are resolved there.
+
+All DHIS2 files live in `jobs/dhis2/`:
+
+    jobs/dhis2/
+      ├── refresh-mysql.yml          # entry point: DHIS2 API -> MySQL warehouse
+      ├── refresh-sqlserver.yml      # entry point: MySQL warehouse -> SQL Server
+      ├── pipeline/
+      │   ├── load-request.yml       # download, import and merge one API request
+      │   └── run-transform.yml      # runs a .ktr with the dhis2.* kettle variables
+      ├── transforms/
+      │   ├── fetch-api-response.ktr # calls the DHIS2 Web API, saves the CSV
+      │   ├── import-metadata.ktr    # CSV -> dhis2_metadata_staging
+      │   └── import-data-values.ktr # CSV -> dhis2_data_value_staging
+      └── sql/
+          ├── schema/                # create table scripts, one per dhis2_* table
+          ├── merge/                 # staging -> warehouse, one per API request type
+          └── build/                 # reporting tables (dhis2_data_value_flat)
 
 # Execution
 
@@ -198,7 +215,7 @@ warehouse.db.name = openmrs_warehouse
 warehouse.db.user = root
 warehouse.db.password = rootpw
 
-# Only for the DHIS2 transforms in jobs/pentaho/dhis2
+# Only for the DHIS2 transforms in jobs/dhis2/transforms
 dhis2.url = https://<dhis2 host>/dhis
 dhis2.user = <read-only dhis2 user>
 dhis2.password = <dhis2 password>

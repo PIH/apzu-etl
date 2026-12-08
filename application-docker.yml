@@ -34,7 +34,7 @@ sqlServerReporting:
   user: ${PETL_SQLSERVER_USER}
   password: ${PETL_SQLSERVER_PASSWORD}
 
-# Only used by refresh-dhis2.yml (opt-in). Add refresh-dhis2.yml and refresh-sqlserver-dhis2.yml
+# Only used by dhis2/refresh-mysql.yml (opt-in). Add dhis2/refresh-mysql.yml and dhis2/refresh-sqlserver.yml
 # to PETL_FULL_REFRESH_JOBS to load DHIS2 aggregate data.
 dhis2Api:
   url: ${PETL_DHIS2_URL:}                 # e.g. https://dhis2.example.org/dhis (no trailing slash)

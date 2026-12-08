@@ -1,6 +1,6 @@
 -- Merges the latest /api/dataValueSets.csv download (dhis2_data_value_staging)
 -- into dhis2_data_value, then moves this request's watermark forward.
--- Parameter: ${request} - the request name from refresh-dhis2.yml
+-- Parameter: ${request} - the request name from dhis2/refresh-mysql.yml
 
 -- Fail the job if the download was not a data value CSV (e.g. an HTML login page).
 -- An empty download is fine: it means nothing changed since the last run.
