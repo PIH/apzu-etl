@@ -99,11 +99,13 @@ is part of `refresh-full.yml`, so servers without DHIS2 are unaffected. To enabl
 
 How it works: PETL has no HTTP job type, so each request runs `dhis2/transforms/fetch-api-response.ktr`,
 which downloads the response as CSV to `dhis2Api.workDir`. An import transform loads the CSV into a
-staging table and a SQL script in `dhis2/sql/merge` merges it into the warehouse. Metadata (org units,
+staging table and a SQL script in `dhis2/sql/merge` merges it into the warehouse. Metadata (org units, org unit levels,
 data sets, data elements, category option combos) is reloaded in full each run. Data values are pulled
 incrementally with DHIS2's `lastUpdated` filter; the date used for each data set is kept in
 `dhis2_etl_watermark` (delete a row to re-pull that data set from `startDate`). `dhis2_data_value_flat`
 is the table to report from: names, org unit hierarchy and period start and end dates are resolved there.
+
+## DHIS2 file layout
 
 All DHIS2 files live in `jobs/dhis2/`:
 
@@ -121,6 +123,113 @@ All DHIS2 files live in `jobs/dhis2/`:
           ├── schema/                # create table scripts, one per dhis2_* table
           ├── merge/                 # staging -> warehouse, one per API request type
           └── build/                 # reporting tables (dhis2_data_value_flat)
+
+How a run flows through these files:
+
+    refresh-mysql.yml
+      1. sql/schema/*.sql                       create the dhis2_* tables if missing
+      2. for each metadata request  ─┐
+      3. for each data set          ─┴─> pipeline/load-request.yml
+                                           a. transforms/fetch-api-response.ktr   API -> CSV file
+                                           b. transforms/import-*.ktr             CSV file -> staging table
+                                           c. sql/merge/<request>.sql             staging -> warehouse table
+      4. sql/build/data-value-flat.sql          rebuild the reporting table
+    refresh-sqlserver.yml                       copy the reporting tables to SQL Server
+
+### Entry points
+
+These are the only two files you list in `petl.startup.jobs`.
+
+- **`refresh-mysql.yml`** runs the whole DHIS2 load into the MySQL warehouse, in four steps:
+  1. creates the `dhis2_*` tables if they don't exist yet;
+  2. reloads the metadata (org units, org unit levels, data sets, data elements, category option
+     combos);
+  3. pulls the data values, one iteration per DHIS2 data set;
+  4. rebuilds `dhis2_data_value_flat`.
+
+  This is the file you edit to add or remove a data set: copy an entry in step 3, give it a
+  unique `request` name and change the `dataSet=` UID.
+- **`refresh-sqlserver.yml`** copies the DHIS2 reporting tables from MySQL to SQL Server (drop,
+  recreate, bulk import), the same way `refresh-sqlserver-reporting.yml` does for the OpenMRS tables.
+  To send another DHIS2 table to SQL Server, add it to its `iterations:` list.
+
+### `pipeline/`: reusable PETL templates
+
+Called by the entry points, never run on their own.
+
+- **`load-request.yml`** handles one DHIS2 API request from start to finish: download, import
+  into staging, merge into the warehouse. Each iteration in `refresh-mysql.yml` passes it:
+  - `request`: a unique name, also used as the CSV file name and the watermark key;
+  - `path`: the API URL, with `{rootOrgUnit}`, `{startDate}`, `{endDate}` and `{lastUpdated}`
+    placeholders;
+  - `importTransform`: the `.ktr` that loads the CSV into staging;
+  - `mergeScript`: the SQL script that merges staging into the warehouse.
+- **`run-transform.yml`** runs one `.ktr` through PETL's `pentaho-job` type. It turns the
+  `dhis2Api.*` settings from `application.yml` and the warehouse connection into the `dhis2.*` and
+  `warehouse.db.*` variables the transforms read. It is the DHIS2 counterpart of
+  `execute-pentaho-job.yml`.
+
+### `transforms/`: Pentaho transforms
+
+These can also be opened and run in Spoon, using the `dhis2.*` properties below.
+
+- **`fetch-api-response.ktr`** calls the DHIS2 Web API and saves the response as
+  `<workDir>/<request>.csv`. It:
+  - fills in the URL placeholders, taking `{lastUpdated}` from `dhis2_etl_watermark`;
+  - builds the `Authorization` header itself (API token, or user and password);
+  - sends the request and writes the response to the file.
+
+  It sends the header itself because DHIS2 redirects requests without credentials to its login
+  page instead of asking for credentials.
+- **`import-metadata.ktr`** loads any metadata CSV into `dhis2_metadata_staging`. A single transform
+  works for every metadata type because each metadata request asks for exactly five fields.
+- **`import-data-values.ktr`** loads a data value CSV into `dhis2_data_value_staging`.
+
+Both import transforms empty the staging table first, so staging only ever holds the latest download.
+
+### `sql/schema/`: table definitions
+
+One `create table if not exists` script per table, named after the table. They run at the start
+of every refresh and never drop data.
+
+| Table | What it holds |
+|---|---|
+| `dhis2_org_unit` | Org units under `rootOrgUnit`: name, level, hierarchy path, parent |
+| `dhis2_org_unit_level` | The server's org unit levels and their names (e.g. 3 = District) |
+| `dhis2_data_set` | Data sets (DHIS2 forms) |
+| `dhis2_data_element` | Data elements: what is counted, with value type and domain type |
+| `dhis2_category_option_combo` | Disaggregations (e.g. sex and age groups) |
+| `dhis2_data_value` | Every data value pulled so far, kept across runs and updated incrementally |
+| `dhis2_metadata_staging` | Landing table for the latest metadata download (temporary) |
+| `dhis2_data_value_staging` | Landing table for the latest data value download (temporary) |
+| `dhis2_etl_watermark` | For each data set, the date the next pull should start from |
+
+### `sql/merge/`: staging to warehouse
+
+One script per kind of request. Each script first checks that the download is real DHIS2 CSV and
+not, for example, a login page. If it isn't, the job stops before the warehouse table is touched.
+
+- **`org-units.sql`, `org-unit-levels.sql`, `data-sets.sql`, `data-elements.sql`, `category-option-combos.sql`** replace
+  the matching metadata table with the latest download. `org-units.sql` also works out each org
+  unit's parent from its path.
+- **`data-values.sql`** handles one data set's download:
+  - adds new values and updates changed ones in `dhis2_data_value`;
+  - removes values that were deleted in DHIS2;
+  - moves that data set's watermark forward, so the next run only asks for what changed. The new
+    watermark is set one day back, so nothing is missed at the edges.
+
+### `sql/build/`: reporting tables
+
+- **`data-value-flat.sql`** rebuilds `dhis2_data_value_flat` from scratch on each run. It has one row
+  per data value, with the IDs swapped for names. Each row also has:
+  - the district and facility the org unit sits under. These are found by the level names
+    `District` and `Facility` in `dhis2_org_unit_level`, not by level number, because the numbers
+    differ between servers (District is level 2 on PIH NDP and level 3 on the MoH server). They
+    are empty if the server has no level with that name, or if that level is above `rootOrgUnit`;
+  - the period type and its start and end dates;
+  - a numeric copy of the value.
+
+  This is the table to report from, and the one sent to SQL Server.
 
 # Execution
 
@@ -221,6 +330,7 @@ dhis2.user = <read-only dhis2 user>
 dhis2.password = <dhis2 password>
 dhis2.rootOrgUnit = <org unit UID>
 dhis2.startDate = 2024-01-01
+dhis2.requestTimeoutMs = 3600000
 dhis2.workDir = /tmp/dhis2
 dhis2.request = data_sets
 dhis2.path = /api/dataSets.csv?paging=false&fields=id,name,lastUpdated,created,code

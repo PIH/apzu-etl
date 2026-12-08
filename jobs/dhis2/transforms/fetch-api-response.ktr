@@ -18,6 +18,7 @@
       <parameter><name>dhis2.workDir</name><default_value/><description>Directory for downloaded files</description></parameter>
       <parameter><name>dhis2.request</name><default_value/><description>Request name: file name and watermark key</description></parameter>
       <parameter><name>dhis2.path</name><default_value/><description>API path with optional tokens</description></parameter>
+      <parameter><name>dhis2.requestTimeoutMs</name><default_value>3600000</default_value><description>How long to wait for a response, in milliseconds (60 minutes when run on its own; from dhis2Api.requestTimeoutMs under PETL, no limit if that is not set)</description></parameter>
     </parameters>
     <size_rowset>10000</size_rowset>
     <sleep_time_empty>50</sleep_time_empty>
@@ -174,7 +175,7 @@ if (token.length &gt; 0 &amp;&amp; token.indexOf("${") != 0) {
     <httpPassword/>
     <proxyHost/>
     <proxyPort/>
-    <socketTimeout>900000</socketTimeout>
+    <socketTimeout>${dhis2.requestTimeoutMs}</socketTimeout>
     <connectionTimeout>30000</connectionTimeout>
     <closeIdleConnectionsTime>-1</closeIdleConnectionsTime>
     <lookup>

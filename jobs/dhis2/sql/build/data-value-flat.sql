@@ -1,5 +1,11 @@
 -- Rebuilds dhis2_data_value_flat: one row per DHIS2 data value with names,
 -- org unit hierarchy and period dates resolved, for reporting and SQL Server.
+--
+-- district_name and facility_name come from the org unit levels named 'District' and
+-- 'Facility' in dhis2_org_unit_level, not from fixed level numbers: the levels differ
+-- between servers (District is level 2 on PIH NDP and level 3 on the MoH server). They
+-- are empty when the server has no level with that name, or when the level sits above
+-- dhis2Api.rootOrgUnit (only the root org unit and the org units under it are loaded).
 
 drop table if exists dhis2_data_value_flat;
 
@@ -7,8 +13,8 @@ create table dhis2_data_value_flat (
     org_unit_uid               varchar(11),
     org_unit_name              varchar(500),
     org_unit_level             int,
-    ou_level_2_name            varchar(500),
-    ou_level_3_name            varchar(500),
+    district_name              varchar(500),
+    facility_name              varchar(500),
     data_element_uid           varchar(11),
     data_element_name          varchar(500),
     category_option_combo_uid  varchar(11),
@@ -31,8 +37,8 @@ insert into dhis2_data_value_flat
 select  v.org_unit_uid,
         ou.name,
         ou.level,
-        l2.name,
-        l3.name,
+        district.name,
+        facility.name,
         v.data_element_uid,
         de.name,
         v.category_option_combo_uid,
@@ -71,8 +77,13 @@ join    (
           from    (select distinct period from dhis2_data_value) dp
         ) p on p.period = v.period
 left join dhis2_org_unit ou on ou.uid = v.org_unit_uid
-left join dhis2_org_unit l2 on ou.level >= 2 and l2.uid = substring_index(substring_index(ou.path, '/', 3), '/', -1)
-left join dhis2_org_unit l3 on ou.level >= 3 and l3.uid = substring_index(substring_index(ou.path, '/', 4), '/', -1)
+-- path is /<level 1 uid>/<level 2 uid>/...: the uid at level n is segment n + 1
+left join (select min(level) as level from dhis2_org_unit_level where name = 'District') dl on 1 = 1
+left join dhis2_org_unit district on ou.level >= dl.level
+      and district.uid = substring_index(substring_index(ou.path, '/', dl.level + 1), '/', -1)
+left join (select min(level) as level from dhis2_org_unit_level where name = 'Facility') fl on 1 = 1
+left join dhis2_org_unit facility on ou.level >= fl.level
+      and facility.uid = substring_index(substring_index(ou.path, '/', fl.level + 1), '/', -1)
 left join dhis2_data_element de on de.uid = v.data_element_uid
 left join dhis2_category_option_combo coc on coc.uid = v.category_option_combo_uid
 left join dhis2_category_option_combo aoc on aoc.uid = v.attribute_option_combo_uid;

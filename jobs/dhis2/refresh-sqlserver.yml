@@ -32,6 +32,7 @@ configuration:
               table: "${tableName}"
   iterations:
     - tableName: "dhis2_org_unit"
+    - tableName: "dhis2_org_unit_level"
     - tableName: "dhis2_data_set"
     - tableName: "dhis2_data_element"
     - tableName: "dhis2_category_option_combo"

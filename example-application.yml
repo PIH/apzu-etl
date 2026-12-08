@@ -45,4 +45,5 @@ dhis2Api:
   # apiToken: "<d2pat_...>"              # optional personal access token (DHIS2 2.37+); used instead of user/password
   rootOrgUnit: "<UID of the top org unit to pull, e.g. the district>"
   startDate: "2024-01-01"                 # earliest period start to pull
+  requestTimeoutMs: "3600000"             # how long to wait for one API response (60 minutes); if left out, there is no limit
   workDir: "${petl.homeDir}/work/dhis2"   # downloaded CSV files are written here
