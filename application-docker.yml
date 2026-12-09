@@ -13,7 +13,7 @@ mysqlOpenmrs:
   databaseName: "openmrs"
   user: ${petl.mysql.user}
   password: ${petl.mysql.password}
-  options: ""
+  options: "${PETL_MYSQL_OPTIONS:}"
 
 mysqlReporting:
   host: ${petl.mysql.host}
@@ -24,7 +24,7 @@ mysqlReporting:
   databaseName: ${PETL_MYSQL_REPORTING_DATABASE}
   user: ${petl.mysql.user}
   password: ${petl.mysql.password}
-  options: ""
+  options: "${PETL_MYSQL_OPTIONS:}"
 
 sqlServerReporting:
   host: ${PETL_SQLSERVER_HOST}
