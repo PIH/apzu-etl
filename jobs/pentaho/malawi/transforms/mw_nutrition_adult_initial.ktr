@@ -449,6 +449,7 @@
     <data_tablespace/>
     <index_tablespace/>
     <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
       <attribute>
         <code>EXTRA_OPTION_MYSQL.netTimeoutForStreamingResults</code>
         <attribute>3600</attribute>
@@ -508,6 +509,7 @@
     <data_tablespace/>
     <index_tablespace/>
     <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
       <attribute>
         <code>EXTRA_OPTION_MYSQL.netTimeoutForStreamingResults</code>
         <attribute>3600</attribute>
