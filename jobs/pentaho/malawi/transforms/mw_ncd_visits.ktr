@@ -505,6 +505,10 @@
         <attribute>500</attribute>
       </attribute>
       <attribute>
+        <code>EXTRA_OPTION_MYSQL.netTimeoutForStreamingResults</code>
+        <attribute>3600</attribute>
+      </attribute>
+      <attribute>
         <code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code>
         <attribute>true</attribute>
       </attribute>

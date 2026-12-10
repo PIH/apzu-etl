@@ -498,6 +498,10 @@
         <attribute>500</attribute>
       </attribute>
       <attribute>
+        <code>EXTRA_OPTION_MYSQL.netTimeoutForStreamingResults</code>
+        <attribute>3600</attribute>
+      </attribute>
+      <attribute>
         <code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code>
         <attribute>true</attribute>
       </attribute>
@@ -1489,7 +1493,7 @@ select		e.patient_id, e.encounter_date as visit_date, e.location, o.value_numeri
 from		omrs_encounter e
 inner join 	omrs_obs o on e.encounter_id = o.encounter_id
 where		o.concept = 'Amount Dispensed'  and e.encounter_type in ('ART_FOLLOWUP') 
-order by 	patient_id, visit_date, location</sql>
+order by 	patient_id, visit_date, location, obs_group_id_ctx_960_pills</sql>
     <limit>0</limit>
     <lookup/>
     <execute_each_row>N</execute_each_row>
@@ -1791,7 +1795,7 @@ select		e.patient_id, e.encounter_date as visit_date, e.location, o.value_numeri
 from		omrs_encounter e
 inner join 	omrs_obs o on e.encounter_id = o.encounter_id
 where		o.concept = 'Amount Dispensed'  and e.encounter_type in ('ART_FOLLOWUP') 
-order by 	patient_id, visit_date, location</sql>
+order by 	patient_id, visit_date, location, obs_group_id_inh_300_pills</sql>
     <limit>0</limit>
     <lookup/>
     <execute_each_row>N</execute_each_row>
@@ -2015,7 +2019,7 @@ select		e.patient_id, e.encounter_date as visit_date, e.location, o.value_numeri
 from		omrs_encounter e
 inner join 	omrs_obs o on e.encounter_id = o.encounter_id
 where		o.concept = 'Amount Dispensed'  and e.encounter_type in ('ART_FOLLOWUP') 
-order by 	patient_id, visit_date, location</sql>
+order by 	patient_id, visit_date, location, obs_group_id_pyridoxine_pills</sql>
     <limit>0</limit>
     <lookup/>
     <execute_each_row>N</execute_each_row>
@@ -2089,7 +2093,7 @@ order by 	patient_id, visit_date, location</sql>
 from		omrs_encounter e
 inner join 	omrs_obs o on e.encounter_id = o.encounter_id
 where		o.concept = 'Amount Dispensed'  and e.encounter_type in ('ART_FOLLOWUP') 
-order by 	patient_id, visit_date, location</sql>
+order by 	patient_id, visit_date, location, obs_group_id_rfp_150_pills</sql>
     <limit>0</limit>
     <lookup/>
     <execute_each_row>N</execute_each_row>
@@ -2163,7 +2167,7 @@ order by 	patient_id, visit_date, location</sql>
 from		omrs_encounter e
 inner join 	omrs_obs o on e.encounter_id = o.encounter_id
 where		o.concept = 'Amount Dispensed'  and e.encounter_type in ('ART_FOLLOWUP')
-order by 	patient_id, visit_date, location
+order by 	patient_id, visit_date, location, obs_group_id_rfp_inh_pills
 </sql>
     <limit>0</limit>
     <lookup/>
