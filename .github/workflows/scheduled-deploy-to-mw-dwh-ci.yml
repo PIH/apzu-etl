@@ -2,7 +2,7 @@ name: Scheduled deploy to mw-dwh-ci
 
 # Replaces the old Bamboo plan etl-deploy-apzu-etl-to-mw-dwh-ci, which was
 # cron-triggered rather than kicked off by a push to this repo -- kept as its
-# own workflow (rather than a job in build-and-deploy-to-sonatype.yml) so it
+# own workflow (rather than a job in build-and-deploy-to-openmrs-jfrog.yml) so it
 # doesn't fire on every push.
 
 on:

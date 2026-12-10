@@ -9,13 +9,13 @@ This repo contains **no application source code**. It is a packaging project tha
 1. **Pentaho/Kettle ETL artifacts** under `jobs/pentaho/` (`.kjb` jobs, `.ktr` transforms, plus `.sql` and `.csv` support files) — edited and run with Pentaho Spoon / Kitchen and by the [PETL](https://github.com/PIH/petl) Spring Boot runner, using jobs of type "pentaho"
 2. **PETL job-pipeline YAML** under `jobs/` and `datasources/` — orchestration definitions consumed by the [PETL](https://github.com/PIH/petl) Spring Boot runner.
 
-Maven is only used to bundle `datasources/` and `jobs/` into a distributable `apzu-etl-*-distribution.zip` and publish it to Maven Central. There is nothing to compile.
+Maven is only used to bundle `datasources/` and `jobs/` into a distributable `apzu-etl-*-distribution.zip` and publish it to the OpenMRS JFrog (`modules-pih` / `modules-pih-snapshots`). There is nothing to compile.
 
 ## Build / package
 
 ```bash
 mvn clean package        # produces target/apzu-etl-*-distribution.zip containing datasources/ and jobs/
-mvn clean deploy -U -DdeployRelease -Dgpg.passphrase=*** -Dgpg.keyname=<key>   # signed release deploy (Sonatype Central)
+# Snapshots and releases are published by the GitHub Actions workflows (build-and-deploy-to-openmrs-jfrog.yml / release-to-openmrs-jfrog.yml)
 ```
 
 There are no unit tests and no `test` goal wired up. CI release scripts live in `ci/release-prepare.sh` and `ci/release-finish.sh`; do not invoke them locally — they `git reset --hard central/master` and push tags.
