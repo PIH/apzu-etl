@@ -9,6 +9,8 @@ This project currently supports and executes the following jobs:
 1. ETL from OpenMRS database into MySQL warehouse database
 2. ETL from MySQL warehouse database into a SQL Server reporting database
 
+Writing ETL SQL? Read PETL's [SQL performance guide](https://github.com/PIH/petl/tree/master/docs/sql-performance) first.
+
 # Installation
 
 For implementers, see [Puppet](https://github.com/PIH/mirebalais-puppet/tree/master/mirebalais-modules/petl)
